@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - Borrow Bay</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Internal styles for Messages Page */
+        .message-layout {
+            display: flex;
+            height: 70vh; /* Set a fixed height for the chat area */
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: white;
+            margin-top: 30px;
+        }
+        #conversation-list {
+            flex: 0 0 300px; /* Fixed width for the list of conversations */
+            border-right: 1px solid #eee;
+            overflow-y: auto;
+            background-color: #f8f8fa;
+        }
+        .conversation-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+        .conversation-item:hover, .conversation-item.active {
+            background-color: #eaf3ff; /* Light blue background for hover/active */
+        }
+        .conversation-item.unread {
+            font-weight: bold;
+            background-color: #fff4e5; /* Highlight unread items */
+            border-left: 5px solid #e74c3c;
+            padding-left: 10px;
+        }
+        .item-title { font-size: 0.9em; color: #555; }
+        .time-ago { float: right; font-size: 0.8em; color: #999; }
+        
+        #chat-window {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        #chat-display {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 15px;
+            max-width: 70%;
+        }
+        .message-owner {
+            background-color: #eaf3ff;
+            align-self: flex-start;
+        }
+        .message-user {
+            background-color: #d1ffc9; /* Light green for user's own messages */
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        
+        #message-input-area {
+            display: flex;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        #message-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            margin-right: 10px;
+        }
+        #send-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .message-layout {
+                flex-direction: column;
+                height: 80vh; 
+            }
+            #conversation-list {
+                flex: 0 0 150px; /* Smaller list on top */
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1. TOP HEADER -->
+    <header id="top-header">
+        <div class="header-content">
+            <h1>Borrow Bay</h1>
+            <div class="header-links">
+                <input type="text" id="searchInput" placeholder="Search items..." disabled>
+                <a href="{{ url_for('home') }}">Browse</a>
+                <a href="{{ url_for('list_item') }}">List Item</a>
+                <a href="{{ url_for('messages') }}">Notifications</a>
+                <a href="{{ url_for('account') }}" class="profile-pic">SA</a>
+                <a href="{{ url_for('login') }}">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2>My Messages</h2>
+
+        <div class="message-layout">
+            
+            <!-- Left Panel: Conversation List -->
+            <aside id="conversation-list">
+                {% for conv in conversations %}
+                <div class="conversation-item {% if conv.unread %}unread{% endif %} {% if loop.index == 1 %}active{% endif %}" 
+                     onclick="loadConversation('{{ conv.user }}', '{{ conv.item }}')">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-weight: 600;">{{ conv.user }}</span>
+                        <span class="time-ago">{{ conv.time }}</span>
+                    </div>
+                    <p class="item-title">Item: {{ conv.item }}</p>
+                    <p style="margin: 0; font-size: 0.9em; color: #333; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">{{ conv.snippet }}</p>
+                </div>
+                {% endfor %}
+            </aside>
+            
+            <!-- Right Panel: Chat Window -->
+            <main id="chat-window">
+                <h3 id="current-chat-header">Chat with Mike R. about Canon EOS R5</h3>
+                
+                <div id="chat-display">
+                    <!-- Mock Chat History (Hardcoded for submission) -->
+                    <div class="chat-message message-owner">Hi Mike, I'm interested in renting the R5 for next weekend. Are you available for pickup Saturday morning?</div>
+                    <div class="chat-message message-user">Hey! Yes, that works perfectly. I'm usually free after 10 AM.</div>
+                    <div class="chat-message message-owner">Great. I'll confirm the booking details now. Thanks!</div>
+                </div>
+                
+                <div id="message-input-area">
+                    <input type="text" id="message-input" placeholder="Type your message...">
+                    <button id="send-button">Send</button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- 3. FOOTER -->
+    <footer>
+        <div class="container footer-grid">
+            <!-- (Footer content...) -->
+        </div>
+        <div class="container footer-bottom">
+            <p>© 2024 Borrow Bay. All rights reserved.</p>
+            <div>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 4. JAVASCRIPT FOR MOCK CHAT INTERACTIVITY -->
+    <script>
+        // Placeholder function to simulate loading a different conversation
+        function loadConversation(userName, itemTitle) {
+            document.getElementById('current-chat-header').textContent = `Chat with ${userName} about ${itemTitle}`;
+            
+            // Highlight active conversation
+            document.querySelectorAll('.conversation-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            event.currentTarget.classList.remove('unread'); // Mark as read
+            
+            // Clear and simulate new chat history (for mockup purposes)
+            const chatDisplay = document.getElementById('chat-display');
+            chatDisplay.innerHTML = ''; 
+            
+            chatDisplay.innerHTML = `
+                <div class="chat-message message-owner">Hello! Is this item still available?</div>
+                <div class="chat-message message-user">Yes, it is! What dates are you looking for?</div>
+            `;
+            chatDisplay.scrollTop = chatDisplay.scrollHeight; // Scroll to bottom
+        }
+
+        document.getElementById('send-button').addEventListener('click', function() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatDisplay = document.getElementById('chat-display');
+                const newMessage = document.createElement('div');
+                newMessage.classList.add('chat-message', 'message-user');
+                newMessage.textContent = message;
+                
+                chatDisplay.appendChild(newMessage);
+                input.value = ''; // Clear input
+                chatDisplay.scrollTop = chatDisplay.scrollHeight; // Scroll to new message
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account - Borrow Bay</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        /* Internal styles for Account Page */
+        .profile-header { text-align: center; padding: 30px; background: white; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);}
+        .profile-header .large-profile-pic { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 10px; display: block; background-color: #3498db; line-height: 100px; font-size: 2em; color: white; font-weight: bold;}
+        .profile-header h2 { margin: 5px 0; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; margin-top: 20px; }
+        .stat-box { background: #ecf0f1; padding: 15px; border-radius: 5px; }
+        .stat-box h3 { margin: 0; color: #e74c3c; }
+        .account-content { display: flex; gap: 30px; }
+        .account-nav { flex: 0 0 200px; }
+        .account-nav a { display: block; padding: 10px; margin-bottom: 5px; background: white; border-radius: 4px; transition: background-color 0.1s; }
+        .account-nav a.active { background: #3498db; color: white; }
+        .account-listings { flex-grow: 1; }
+        .listing-item { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: white; margin-bottom: 10px; border-radius: 5px; }
+        .listing-item img { width: 50px; height: 50px; object-fit: cover; margin-right: 15px; border-radius: 4px;}
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .account-content { flex-direction: column; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1. TOP HEADER -->
+    <header id="top-header">
+        <div class="header-content">
+            <h1>Borrow Bay</h1>
+            <div class="header-links">
+                <input type="text" id="searchInput" placeholder="Search items..." disabled>
+                <a href="{{ url_for('home') }}">Browse</a>
+                <a href="{{ url_for('list_item') }}">List Item</a>
+                <a href="#">Notifications</a>
+                <a href="{{ url_for('account') }}" class="profile-pic">JD</a>
+                <a href="{{ url_for('login') }}">Login</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Profile Header displaying dynamic user data -->
+        <div class="profile-header">
+            <div class="large-profile-pic">{{ user.username[0] if user.username else 'U' }}</div>
+            
+            <h2>{{ user.username }}</h2>
+            <p>@{{ user.username | lower | replace(' ', '') }}</p>
+            <p>{{ user.location }}</p>
+            <p>Member since {{ user.member_since }} | <span class="rating-tag">★★★★☆ 4.8</span> (15 reviews)</p>
+            
+            <div class="stats-grid">
+                <div class="stat-box"><h3>5</h3><p>Items Listed</p></div>
+                <div class="stat-box"><h3>12</h3><p>Items Rented</p></div>
+                <div class="stat-box"><h3>15</h3><p>Reviews</p></div>
+                <div class="stat-box"><h3>4.8</h3><p>Rating</p></div>
+            </div>
+            
+            <!-- Link to the Edit Profile page -->
+            <button style="margin-top: 15px; padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 4px;" 
+                    onclick="window.location.href='{{ url_for('edit_profile') }}'">
+                Edit Profile
+            </button>
+        </div>
+
+        <div class="account-content">
+            <nav class="account-nav">
+                <a href="#" class="active">My Listings</a>
+                <a href="#">Bookings</a>
+                <a href="{{ url_for('messages') }}">Notifications</a>
+                <a href="#">Exchanges</a>
+            </nav>
+
+            <main class="account-listings">
+                <h3>My Listings</h3>
+                
+                <!-- Display mock listings -->
+                {% for listing in listings %}
+                <div class="listing-item">
+                    <div style="display: flex; align-items: center;">
+                        <!-- Using placeholder images for mock listings -->
+                        <img src="{{ url_for('static', filename='images/' + listing.title | replace(' ', '') | lower + '.png') }}" onerror="this.src='{{ url_for('static', filename='images/placeholder.jpg') }}'" alt="{{ listing.title }}">
+                        <div>
+                            <p style="font-weight: bold; margin: 0;">{{ listing.title }}</p>
+                            <p style="margin: 0; font-size: 0.9em; color: {% if listing.status == 'Available' %}#2ecc71{% else %}#e74c3c{% endif %};">
+                                {{ listing.category }} | ${{ listing.rate }}/day | {{ listing.status }}
+                            </p>
+                        </div>
+                    </div>
+                    <div><button>Edit</button><button>View</button></div>
+                </div>
+                {% endfor %}
+
+            </main>
+        </div>
+    </div>
+
+    <!-- 3. FOOTER -->
+    <footer>
+        <div class="container footer-grid">
+            <div class="footer-col">
+                <h4 class="footer-logo">Borrow Bay</h4>
+                <p>The trusted marketplace for renting and exchanging gaming items and equipment.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Browse</h4>
+                <a href="#">Gaming</a>
+                <a href="#">Cameras</a>
+                <a href="#">Equipment</a>
+                <a href="#">Exchange</a>
+            </div>
+            <div class="footer-col">
+                <h4>Support</h4>
+                <a href="#">How it Works</a>
+                <a href="#">Safety</a>
+                <a href="#">Insurance</a>
+                <a href="#">Help Center</a>
+            </div>
+            <div class="footer-col">
+                <h4>Company</h4>
+                <a href="#">About Us</a>
+                <a href="#">Careers</a>
+                <a href="#">Press</a>
+                <a href="#">Contact</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>© 2024 Borrow Bay. All rights reserved.</p>
+            <div>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

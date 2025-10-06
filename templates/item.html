@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Canon EOS R5</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Specific Styles for Item Detail Page */
+        .item-header {
+            display: flex;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        .item-image {
+            flex: 1;
+        }
+        .item-image img {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .booking-details {
+            flex: 1;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .booking-details h2 { color: #e74c3c; }
+        .owner-info { display: flex; align-items: center; margin-bottom: 15px; }
+        .owner-info img { width: 50px; height: 50px; border-radius: 50%; margin-right: 15px; }
+        .rate-box { font-size: 2em; font-weight: bold; color: #2ecc71; margin: 15px 0; }
+        .book-button { background-color: #3498db; color: white; padding: 15px; border: none; border-radius: 5px; width: 100%; font-size: 1.2em; cursor: pointer; margin-top: 20px;}
+    </style>
+</head>
+<body>
+    <header id="top-header">
+        </header>
+
+    <div class="container">
+        <h1>Book Canon EOS R5 + 24-70mm</h1>
+        <div class="item-header">
+            <div class="item-image">
+                <img src="/static/images/camera.jpg" alt="Canon EOS R5">
+            </div>
+            <div class="booking-details">
+                <h2>Booking Details</h2>
+                <div class="rate-box">Daily Rate: $45/day</div>
+                
+                <div class="owner-info">
+                    <img src="/static/images/profile.jpg" alt="Mike R.">
+                    <div>
+                        <p style="margin: 0; font-weight: bold;">Owner: Mike R.</p>
+                        <p style="margin: 0; color: gold;">★★★★☆ 4.9</p>
+                    </div>
+                </div>
+
+                <p>Professional mirrorless camera with versatile zoom lens</p>
+                <hr>
+
+                <h3>Rental Dates</h3>
+                <input type="date" style="padding: 8px; margin-bottom: 10px;"> to 
+                <input type="date" style="padding: 8px;">
+
+                <h3>Delivery Method</h3>
+                <input type="radio" name="delivery" checked> Pickup (Free)<br>
+                <input type="radio" name="delivery"> Local Delivery (+$5)<br>
+                
+                <h3>Message to Owner</h3>
+                <textarea placeholder="Ask any questions here..." rows="4" style="width: 95%; padding: 8px;"></textarea>
+
+                <button class="book-button">Book Now</button>
+            </div>
+        </div>
+    </div>
+
+    </body>
+</html>
